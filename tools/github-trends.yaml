@@ -1,0 +1,44 @@
+name: github-trends
+description: "Fetches trending repositories from GitHub to help assess if a project idea is saturated or novel."
+version: 1.0.0
+input_schema:
+  type: object
+  properties:
+    language:
+      type: string
+      description: "Programming language to filter by (e.g., typescript, python, rust)"
+    timeframe:
+      type: string
+      enum: [daily, weekly, monthly]
+      description: "Time window for trending repos"
+      default: weekly
+    query:
+      type: string
+      description: "Optional keyword to search within trending repos"
+  required: []
+output_schema:
+  type: object
+  properties:
+    repos:
+      type: array
+      items:
+        type: object
+        properties:
+          name: { type: string }
+          description: { type: string }
+          stars: { type: number }
+          language: { type: string }
+          url: { type: string }
+    count:
+      type: number
+    query_used:
+      type: string
+implementation:
+  type: script
+  path: github-trends.js
+  runtime: node
+  timeout: 15
+annotations:
+  requires_confirmation: false
+  read_only: true
+  cost: low

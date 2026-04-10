@@ -1,0 +1,52 @@
+name: npm-check
+description: "Checks npm registry for package name availability and fetches metadata for existing packages."
+version: 1.0.0
+input_schema:
+  type: object
+  properties:
+    package_name:
+      type: string
+      description: "The npm package name to check (kebab-case)"
+    check_similar:
+      type: boolean
+      description: "Also check for similarly-named packages that might cause confusion"
+      default: true
+  required: [package_name]
+output_schema:
+  type: object
+  properties:
+    available:
+      type: boolean
+      description: "True if the package name is not registered on npm"
+    existing_package:
+      type: object
+      nullable: true
+      properties:
+        name: { type: string }
+        description: { type: string }
+        version: { type: string }
+        weekly_downloads: { type: number }
+        last_published: { type: string }
+        maintainers: { type: number }
+        license: { type: string }
+        deprecated: { type: boolean }
+    similar_packages:
+      type: array
+      items:
+        type: object
+        properties:
+          name: { type: string }
+          weekly_downloads: { type: number }
+          is_typosquatting_risk: { type: boolean }
+    recommendation:
+      type: string
+      enum: [use_this_name, name_taken_try_another, name_taken_but_deprecated, similar_exists_warning]
+implementation:
+  type: script
+  path: npm-check.js
+  runtime: node
+  timeout: 10
+annotations:
+  requires_confirmation: false
+  read_only: true
+  cost: low

@@ -1,0 +1,39 @@
+spec_version: "0.1.0"
+name: nexusforge
+version: 1.0.0
+description: "Your AI open-source project co-founder. From raw idea to launch-ready repo in minutes."
+author: "NexusForge"
+license: MIT
+
+model:
+  preferred: claude-sonnet-4-5-20250929
+  fallback:
+    - claude-haiku-4-5-20251001
+    - gpt-4o
+  constraints:
+    temperature: 0.7
+    max_tokens: 8192
+
+skills:
+  - idea-validator
+  - architecture-gen
+  - repo-scaffolder
+  - readme-writer
+  - contributor-guide
+
+tools:
+  - github-trends
+  - npm-check
+
+tags:
+  - hackathon
+  - developer-tools
+  - open-source
+  - productivity
+  - codegen
+  - project-management
+
+metadata:
+  homepage: "https://github.com/nexusforge"
+  demo: "https://nexusforge.dev"
+  category: "developer-productivity"

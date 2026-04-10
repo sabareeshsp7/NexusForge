@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusForge Platform</title>
+  <meta name="description" content="AI Assistant for open-source project incubation and source code scaffolding." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #111118;
+      --bg-card: #16161f;
+      --bg-hover: #1e1e2a;
+      --border: rgba(139, 92, 246, 0.15);
+      --border-hover: rgba(139, 92, 246, 0.4);
+      --text-primary: #f0f0ff;
+      --text-secondary: #9898b8;
+      --text-muted: #5a5a7a;
+      --accent-purple: #8b5cf6;
+      --accent-cyan: #06b6d4;
+      --accent-green: #10b981;
+      --gradient-main: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+      --gradient-glow: radial-gradient(ellipse at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(139, 92, 246, 0.1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: var(--gradient-glow);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .background-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.05;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-shape-purple { width: 500px; height: 500px; background: var(--accent-purple); top: -10%; left: -10%; }
+    .bg-shape-cyan { width: 400px; height: 400px; background: var(--accent-cyan); bottom: 10%; right: -5%; }
+
+    .application-wrapper { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    header {
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 15, 0.85);
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-mark {
+      width: 32px; height: 32px;
+      background: var(--gradient-main);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .brand-title { background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: var(--accent-purple);
+    }
+
+    .hero-banner {
+      text-align: center;
+      padding: 60px 40px 40px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .hero-banner h1 {
+      font-size: clamp(32px, 4vw, 50px);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -1px;
+      margin-bottom: 24px;
+    }
+
+    .hero-banner p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto 32px;
+    }
+
+    .capability-indicators {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .indicator-tag {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .indicator-tag .status-light { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+
+    .main-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      border-top: 1px solid var(--border);
+      min-height: 600px;
+      max-height: calc(100vh - 280px);
+    }
+
+    .interaction-panel {
+      width: var(--sidebar-width, 400px);
+      min-width: 300px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Natural resizing boundary feature */
+    .resizer-handle {
+      width: 6px;
+      background: var(--bg-primary);
+      border-right: 1px solid var(--border);
+      cursor: col-resize;
+      transition: background 0.2s;
+    }
+    
+    .resizer-handle:hover, .resizer-handle.resizing {
+      background: var(--border-hover);
+    }
+
+    /* Fallback responsive behavior for smaller devices */
+    @media (max-width: 800px) {
+      .main-workspace {
+        flex-direction: column;
+        max-height: none;
+      }
+      .interaction-panel {
+        width: 100% !important;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .resizer-handle {
+        display: none;
+      }
+    }
+
+    .section-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .connection-status {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+    }
+
+    .conversation-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .message.user { align-items: flex-end; }
+    .message.agent { align-items: flex-start; }
+
+    .message-bubble {
+      max-width: 90%;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .message.user .message-bubble {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .message.agent .message-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .message-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .skill-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 90%;
+    }
+
+    .inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(139,92,246,0.1);
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .input-controls {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .config-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap; /* allowing input elements to stack gracefully on smaller bounds */
+    }
+
+    input[type="password"], input[type="text"] {
+      flex: 1;
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent-purple); }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      resize: none;
+      outline: none;
+      height: 70px;
+      line-height: 1.5;
+    }
+    textarea:focus { border-color: var(--accent-purple); }
+
+    button {
+      padding: 8px 16px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+    
+    .lang-selector {
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+    }
+    .lang-selector:focus { border-color: var(--accent-purple); }
+
+    .editor-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-primary);
+    }
+
+    .file-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding: 0 10px;
+      background: var(--bg-secondary);
+    }
+
+    .file-tab {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    .file-tab.active { color: var(--text-primary); border-bottom-color: var(--accent-purple); }
+
+    .file-content {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .file-content pre {
+      padding: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .placeholder-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      padding: 40px;
+      text-align: center;
+    }
+
+    .placeholder-view h3 {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .placeholder-view p {
+      font-size: 13px;
+    }
+
+    .presets-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .preset-item {
+      padding: 8px 12px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .status-bar {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      align-items: center;
+    }
+
+    .metric-group { display: flex; gap: 16px; }
+    .metric { display: flex; gap: 6px; }
+
+    .export-action {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="background-orb bg-shape-purple"></div>
+  <div class="background-orb bg-shape-cyan"></div>
+
+  <div class="application-wrapper">
+    <header>
+      <div class="brand-container">
+        <div class="brand-mark">N</div>
+        <span>NexusForge</span>
+      </div>
+      <div>
+        <span class="status-badge">Development Build</span>
+      </div>
+    </header>
+
+    <div class="hero-banner">
+      <h1>Automated Open-Source Incubation</h1>
+      <p>Configure project requirements and generate architecture documentation, community guidelines, and application source code.</p>
+      <div class="capability-indicators">
+        <div class="indicator-tag"><div class="status-light"></div>Validation Module</div>
+        <div class="indicator-tag"><div class="status-light"></div>Architecture Planning</div>
+        <div class="indicator-tag"><div class="status-light"></div>Code Scaffolding</div>
+        <div class="indicator-tag"><div class="status-light"></div>Documentation Engine</div>
+      </div>
+    </div>
+
+    <div class="main-workspace">
+      <div class="interaction-panel">
+        <div class="section-header">
+          <span class="section-title">System Console</span>
+          <div class="connection-status" title="Active"></div>
+        </div>
+
+        <div class="conversation-feed" id="chatMessages">
+          <div class="message agent">
+            <div class="message-bubble">
+              NexusForge system initialized.<br><br>
+              Provide API credentials and project specifications to begin the scaffolding sequence.
+            </div>
+          </div>
+        </div>
+
+        <div class="input-controls">
+          <div class="config-row">
+            <select id="aiProvider" class="lang-selector">
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="openai">OpenAI (GPT-4o)</option>
+              <option value="gemini">Google (Gemini)</option>
+            </select>
+            <input type="password" id="apiKey" placeholder="Paste API key for selected provider" />
+            <button class="btn-secondary" onclick="toggleKeyVisibility()">Show</button>
+          </div>
+          <div class="config-row">
+            <select id="langTarget" class="lang-selector" style="flex:1">
+              <option value="Node.js/TypeScript">Node.js / TypeScript</option>
+              <option value="Python/Poetry">Python (Poetry)</option>
+              <option value="Rust/Cargo">Rust</option>
+            </select>
+          </div>
+          
+          <div class="presets-container" id="quickPrompts">
+            <div class="preset-item" onclick="usePrompt(this)">
+              TypeScript library for parsing CSS layout configurations
+            </div>
+            <div class="preset-item" onclick="usePrompt(this)">
+              Data extraction CLI utility for Node.js environments
+            </div>
+          </div>
+
+          <div class="action-row">
+            <textarea id="userInput" placeholder="Define project domain and requirements..." onkeydown="handleKeyDown(event)"></textarea>
+            <button class="btn-primary" id="sendBtn" onclick="handleIncubationStart()">
+              Start Architecture Process
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="resizer-handle" id="projectSidebarResizer"></div>
+
+      <div class="editor-panel" id="outputPanel">
+        <div class="section-header">
+          <span class="section-title">Repository Structure</span>
+        </div>
+        
+        <div class="file-tabs" id="fileTabs" style="display:none;"></div>
+        
+        <div class="file-content" id="fileContent">
+          <div class="placeholder-view">
+            <h3>Workspace Empty</h3>
+            <p>Generated configuration and source files will be mounted into this view during execution.</p>
+          </div>
+        </div>
+        
+        <div class="status-bar" id="statsBar" style="display:none;">
+          <div class="metric-group">
+            <div class="metric">Files: <span id="statFiles">0</span></div>
+            <div class="metric">Phases: <span id="statSkills">0/5</span></div>
+            <div class="metric">Compute Load: <span id="statTokens">0</span></div>
+          </div>
+          <div>
+            <button class="export-action" id="testProjBtn" onclick="runSandboxTests()" style="display:none; margin-right: 8px;">Run Validation Tests</button>
+            <button class="export-action" id="downloadBtn" onclick="downloadZip()" style="display:none;">Export Archive</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="sandbox-terminal" class="terminal-container" style="display:none; height: 250px; border-top: 1px solid var(--border); background: #000; padding: 10px;"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/sandboxLogic.js"></script>
+  <script type="module" src="./src/layoutManager.js"></script>
+</body>
+</html>
